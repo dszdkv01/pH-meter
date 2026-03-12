@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Концентрация гидроксид-ионов в разных растворах</title>
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(to bottom, #e1f5fe, #b3e5fc);
+      margin: 0;
+      padding: 20px;
+      color: #222;
+    }
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    h1 {
+      color: #01579b;
+      margin-bottom: 8px;
+    }
+    .solution-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin: 20px 0 30px;
+    }
+    .solution-btn {
+      padding: 10px 18px;
+      font-size: 1.05rem;
+      background: #4fc3f7;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+    .solution-btn:hover {
+      background: #039be5;
+    }
+    .solution-btn.active {
+      background: #0277bd;
+      box-shadow: 0 4px 12px rgba(2,119,189,0.4);
+      transform: translateY(-1px);
+    }
+
+    .beaker {
+      width: 280px;
+      height: 360px;
+      margin: 30px auto 20px;
+      position: relative;
+      background: #f8fdff;
+      border: 4px solid #0288d1;
+      border-radius: 14px 14px 50px 50px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.18);
+    }
+
+    .liquid {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 0;
+      transition: height 2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.8s ease;
+      background: #81d4fa;
+    }
+
+    .bubbles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .bubble {
+      position: absolute;
+      background: rgba(255,255,255,0.65);
+      border-radius: 50%;
+      animation: rise linear infinite;
+      opacity: 0;
+    }
+    @keyframes rise {
+      0%   { transform: translateY(100%) scale(0.3); opacity: 0; }
+      10%  { opacity: 0.7; }
+      90%  { opacity: 0.7; }
+      100% { transform: translateY(-120%) scale(0.9); opacity: 0; }
+    }
+
+    .probe-container {
+      position: relative;
+      width: 180px;
+      margin: 0 auto;
+      height: 180px;
+    }
+    .probe {
+      position: absolute;
+      left: 50%;
+      top: -20px;
+      transform: translateX(-50%);
+      width: 10px;
+      height: 0;
+      background: linear-gradient(#555, #333);
+      border-radius: 4px;
+      transition: height 2.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+      z-index: 5;
+    }
+    .probe::before {
+      content: "";
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 48px;
+      height: 28px;
+      background: #424242;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    }
+    .probe.down {
+      height: 160px;
+    }
+
+    .meter {
+      width: 240px;
+      margin: 10px auto;
+      padding: 16px;
+      background: #1a1a1a;
+      color: #00ff41;
+      font-family: 'Courier New', monospace;
+      font-size: 1.6rem;
+      border: 4px solid #0d260d;
+      border-radius: 10px;
+      box-shadow: 0 0 24px rgba(0,255,65,0.35);
+      opacity: 0;
+      transition: opacity 0.9s;
+      line-height: 1.4;
+    }
+    .meter.visible {
+      opacity: 1;
+    }
+
+    .controls {
+      margin: 30px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+    button {
+      padding: 12px 32px;
+      font-size: 1.2rem;
+      border-radius: 8px;
+      background: #f57c00;
+      color: white;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #ef6c00;
+    }
+
+    .log-btn {
+      padding: 12px 28px;
+      font-size: 1.15rem;
+      background: #673ab7;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      margin: 25px 0 15px;
+      transition: background 0.2s;
+    }
+    .log-btn:hover {
+      background: #5e35b1;
+    }
+
+    .note {
+      font-size: 1.1rem;
+      color: #444;
+      margin: 15px 0;
+      font-weight: bold;
+    }
+
+    .explanation {
+      max-width: 740px;
+      margin: 30px auto;
+      padding: 20px 28px;
+      background: rgba(255,255,255,0.78);
+      border-radius: 12px;
+      font-size: 1.03rem;
+      line-height: 1.55;
+      text-align: left;
+      color: #333;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    }
+    .explanation h3 {
+      margin-top: 0;
+      color: #01579b;
+    }
+    .explanation ul {
+      padding-left: 22px;
+    }
+    .explanation code {
+      background: #f5f5f5;
+      padding: 3px 6px;
+      border-radius: 5px;
+      font-family: monospace;
+    }
+
+    footer {
+      margin-top: 60px;
+      color: #555;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Концентрация гидроксид-ионов в разных растворах</h1>
+
+  <div class="solution-list" id="solutions">
+    <button class="solution-btn" data-name="Желудочный сок"          data-oh="3.162e-13" data-color="#fff9c4">Желудочный сок</button>
+    <button class="solution-btn" data-name="Кровь человека"          data-oh="2.512e-7"  data-color="#ef5350">Кровь человека</button>
+    <button class="solution-btn" data-name="Обычная дождевая вода"   data-oh="3.981e-9"  data-color="#90caf9">Обычная дождевая вода</button>
+    <button class="solution-btn" data-name="Кислотная дождевая вода" data-oh="6.310e-11" data-color="#78909c">Кислотная дождевая вода</button>
+    <button class="solution-btn" data-name="Питьевая вода"           data-oh="1.585e-7"  data-color="#81d4fa">Питьевая вода</button>
+    <button class="solution-btn" data-name="Дистиллированная вода"    data-oh="1.000e-7"  data-color="#e3f2fd">Дистиллированная вода</button>
+    <button class="solution-btn" data-name="Косметика (лосьон)"      data-oh="3.162e-9"  data-color="#ffe082">Косметика</button>
+    <button class="solution-btn" data-name="Раствор удобрений"       data-oh="1.585e-11" data-color="#a1887f">Раствор удобрений</button>
+    <button class="solution-btn" data-name="Лимонный сок"            data-oh="1.778e-12" data-color="#ffca28">Лимонный сок</button>
+    <button class="solution-btn" data-name="Кока-кола"               data-oh="4.677e-12" data-color="#5d4037">Кока-кола</button>
+    <button class="solution-btn" data-name="Кофе"                    data-oh="1.000e-9"  data-color="#6d4c41">Кофе</button>
+  </div>
+
+  <div class="beaker">
+    <div class="liquid" id="liquid"></div>
+    <div class="bubbles" id="bubbles"></div>
+  </div>
+
+  <div class="probe-container">
+    <div class="probe" id="probe"></div>
+  </div>
+
+  <div class="meter" id="meterDisplay">[OH⁻] = —.——— × 10⁻—</div>
+
+  <div class="controls">
+    <button id="measure">Проверить концентрацию OH⁻</button>
+  </div>
+
+  <div class="note">
+    Все измерения проводятся при температуре 25 °C
+  </div>
+
+  <div class="explanation">
+    <h3>Как связаны pH и концентрация гидроксид-ионов [OH⁻]?</h3>
+
+    <p>В водных растворах всегда существует равновесие:</p>
+    <p style="text-align:center; font-size:1.15rem; font-weight:bold; margin:12px 0;">
+      H₂O ⇌ H⁺ + OH⁻ &nbsp;&nbsp;&nbsp; K<sub>w</sub> = [H⁺] × [OH⁻] = 10⁻¹⁴ (при 25 °C)
+    </p>
+
+    <p>Поэтому концентрацию гидроксид-ионов можно выразить через pH:</p>
+    <ul>
+      <li><strong>[OH⁻] = 10⁻¹⁴ / [H⁺]</strong></li>
+      <li>Так как pH = –log₁₀[H⁺], то [H⁺] = 10⁻ᵖᴴ</li>
+      <li>Следовательно: <strong>[OH⁻] = 10⁻¹⁴ / 10⁻ᵖᴴ = 10⁻¹⁴ × 10ᵖᴴ = 10^(pH – 14)</strong></li>
+    </ul>
+
+    <p>Ещё удобнее пользоваться величиной <strong>pOH</strong>:</p>
+    <ul>
+      <li><strong>pOH = –log₁₀[OH⁻]</strong></li>
+      <li><strong>pOH = 14 – pH</strong>  (очень важное соотношение!)</li>
+      <li>[OH⁻] = 10⁻ᵖᴼᴴ</li>
+    </ul>
+
+    <p>Примеры из других растворов (не из нашей таблицы):</p>
+    <ul>
+      <li>Мыльный раствор (pH ≈ 9,0) → pOH = 14 – 9 = 5 → [OH⁻] = 10⁻⁵ = <strong>0,00001</strong> моль/л</li>
+      <li>Раствор аммиака 0,1 М (pH ≈ 11,1) → pOH ≈ 2,9 → [OH⁻] ≈ <strong>1,26 × 10⁻³</strong> моль/л</li>
+      <li>Морская вода (pH ≈ 8,1) → pOH ≈ 5,9 → [OH⁻] ≈ <strong>1,26 × 10⁻⁶</strong> моль/л</li>
+      <li>Сильная щелочь NaOH 0,01 М (pH = 12) → [OH⁻] = 0,01 = <strong>10⁻²</strong> моль/л</li>
+      <li>Сильная кислота HCl 0,001 М (pH = 3) → pOH = 11 → [OH⁻] = <strong>10⁻¹¹</strong> моль/л</li>
+      <li>Сода (Na₂CO₃ раствор) (pH ≈ 11,6) → [OH⁻] ≈ <strong>4 × 10⁻³</strong> моль/л</li>
+    </ul>
+
+    <p>Главный вывод:  
+    чем <strong>больше pH</strong> → тем <strong>меньше pOH</strong> → тем <strong>больше [OH⁻]</strong> → тем сильнее щелочная среда.</p>
+
+    <p style="text-align:center; margin:35px 0 20px;">
+      <a href="https://dszdkv01.github.io/Logarithm/" target="_blank" class="log-btn">
+        Как считать логарифм
+      </a>
+    </p>
+  </div>
+
+  <footer>
+    Сделал Данияр Сыздыков
+  </footer>
+</div>
+
+<script>
+// скрипт остаётся без изменений
+let selectedSolution = null;
+
+document.querySelectorAll('.solution-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.solution-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    selectedSolution = {
+      name: btn.dataset.name,
+      oh: Number(btn.dataset.oh),
+      color: btn.dataset.color
+    };
+
+    const liquid = document.getElementById('liquid');
+    liquid.style.height = '0';
+    liquid.style.background = selectedSolution.color;
+
+    setTimeout(() => {
+      liquid.style.height = '78%';
+    }, 80);
+
+    createBubbles(10 + Math.random()*8);
+
+    document.getElementById('meterDisplay').textContent = "[OH⁻] = —.——— × 10⁻—";
+    document.getElementById('meterDisplay').classList.remove('visible');
+    document.getElementById('probe').classList.remove('down');
+  });
+});
+
+function createBubbles(count) {
+  const container = document.getElementById('bubbles');
+  container.innerHTML = '';
+  for (let i = 0; i < count; i++) {
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.style.left = (5 + Math.random() * 90) + '%';
+    const size = 4 + Math.random() * 9;
+    bubble.style.width = bubble.style.height = size + 'px';
+    bubble.style.animationDuration = (3 + Math.random() * 4) + 's';
+    bubble.style.animationDelay = Math.random() * 2.5 + 's';
+    container.appendChild(bubble);
+  }
+}
+
+document.getElementById('measure').addEventListener('click', () => {
+  if (!selectedSolution) {
+    alert("Сначала выберите раствор!");
+    return;
+  }
+
+  const probe = document.getElementById('probe');
+  const display = document.getElementById('meterDisplay');
+
+  probe.classList.remove('down');
+  display.classList.remove('visible');
+
+  setTimeout(() => {
+    probe.classList.add('down');
+    setTimeout(() => {
+      const oh = selectedSolution.oh;
+      const exp = Math.floor(Math.log10(oh));
+      const mantissa = (oh / Math.pow(10, exp)).toFixed(3);
+      const sign = exp < 0 ? "⁻" + Math.abs(exp) : exp;
+      display.innerHTML = `[OH⁻] = ${mantissa} × 10<sup>${sign}</sup>`;
+      display.classList.add('visible');
+    }, 1800);
+  }, 400);
+});
+</script>
+</body>
+</html>
